@@ -1,5 +1,6 @@
 = 4.13.1 =
 * Fixed: malformed form submissions no longer cause an error
+* Changed: tested up to WordPress 7.2
 
 = 4.13.0 =
 * Added: FAQ entry on where to report security bugs, through the Patchstack Vulnerability Disclosure Program.
