@@ -71,6 +71,19 @@ class MalformedInputTest extends TestCase {
 		$this->assertSame( 'A', $contact->Name );
 	}
 
+	/**
+	 * A submission that leaves fields out validates against empty strings, not null.
+	 */
+	public function testMissingFieldsDefaultToEmptyString() {
+		$_POST['cscf'] = array( 'name' => 'A' );
+
+		$contact = new cscf_Contact();
+
+		foreach ( array( 'Email', 'ConfirmEmail', 'Message', 'PhoneNumber' ) as $property ) {
+			$this->assertSame( '', $contact->$property, $property );
+		}
+	}
+
 	public function testArrayNonceFailsValidationCleanly() {
 		$_POST['cscf']       = array( 'name' => 'A' );
 		$_POST['cscf_nonce'] = array( 'x' );

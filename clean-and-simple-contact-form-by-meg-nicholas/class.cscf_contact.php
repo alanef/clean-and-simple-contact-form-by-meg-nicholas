@@ -6,13 +6,13 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 */
 
 class cscf_Contact {
-	var $Name;
-	var $Email;
-	var $ConfirmEmail;
-	var $Message;
+	var $Name = '';
+	var $Email = '';
+	var $ConfirmEmail = '';
+	var $Message = '';
 	var $EmailToSender;
 	var $ErrorMessage;
-	var $PhoneNumber;
+	var $PhoneNumber = '';
 	var $ContactConsent;
 	var $RecaptchaPublicKey;
 	var $RecaptchaPrivateKey;
