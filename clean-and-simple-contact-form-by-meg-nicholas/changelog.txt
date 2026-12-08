@@ -1,4 +1,4 @@
-= Unreleased =
+= 4.13.1 =
 * Fixed: malformed form submissions no longer cause an error
 
 = 4.13.0 =

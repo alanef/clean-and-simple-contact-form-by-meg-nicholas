@@ -7,7 +7,7 @@ License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl.html
 Tags: contact, form, contact form, feedback form, bootstrap
 Tested up to: 7.1
-Stable tag: 4.13.0
+Stable tag: 4.13.1
 Type: free
 
 A clean and simple contact form with flexible CSS framework support.
