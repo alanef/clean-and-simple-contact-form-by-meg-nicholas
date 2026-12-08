@@ -35,8 +35,7 @@ class cscf_Contact {
 				// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- No action, nonce is not required for $_POST['cscf_nonce'] check later, array sanitized
 				$cscf = (array) $_POST['cscf'];
 				foreach ( $cscf as $key => $value ) {
-					// Every field is a string. An array (cscf[email][]=x) would reach strlen()
-					// inside sanitize_email() and fatal, so anything non-scalar is treated as empty.
+					// Every field is a single text value; anything else is treated as empty.
 					$value = self::scalar_or_empty( $value );
 					switch ( $key ) {
 						case 'name':
@@ -118,8 +117,8 @@ class cscf_Contact {
 	}
 
 	/**
-	 * A form field value as a string: scalars unchanged, anything else (an array or object
-	 * sent in place of a string) as an empty string, so it fails validation cleanly.
+	 * A form field value: scalars unchanged, anything else as an empty string, so a malformed
+	 * submission fails validation cleanly.
 	 *
 	 * @param mixed $value Raw field value.
 	 * @return string|int|float|bool

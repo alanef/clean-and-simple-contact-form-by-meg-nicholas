@@ -1,15 +1,11 @@
 <?php
 /**
- * Array input where a string is expected (cscf[email][]=x) must not fatal.
- *
- * The public AJAX handler builds cscf_Contact from $_POST before any nonce check, so
- * these values come from anyone. The sanitize_* mocks below behave like WordPress on
- * PHP 8: sanitize_email() reaches strlen() and throws a TypeError on an array.
+ * Malformed form submissions fail validation cleanly instead of erroring.
  */
 
 use PHPUnit\Framework\TestCase;
 
-class ArrayInputTest extends TestCase {
+class MalformedInputTest extends TestCase {
 
 	public function setUp(): void {
 		parent::setUp();
@@ -19,7 +15,7 @@ class ArrayInputTest extends TestCase {
 		WP_Mock::userFunction( 'wp_unslash', array( 'times' => '0+', 'return_arg' => 0 ) );
 		WP_Mock::userFunction( 'esc_html__', array( 'times' => '0+', 'return_arg' => 0 ) );
 		$strict = function ( $value ) {
-			strlen( $value ); // TypeError on an array, as in WordPress.
+			strlen( $value ); // Strict, like WordPress on PHP 8.
 			return $value;
 		};
 		WP_Mock::userFunction( 'sanitize_text_field', array( 'times' => '0+', 'return' => $strict ) );
