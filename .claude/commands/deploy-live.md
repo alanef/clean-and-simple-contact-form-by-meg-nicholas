@@ -30,6 +30,9 @@ All must hold, otherwise stop:
 
 - On `main` and level with `origin/main`
   (`git -C $P rev-parse HEAD` = `git -C $P rev-parse origin/main`).
+- The last release is in this one: when `$PREV` is set,
+  `git -C $P merge-base --is-ancestor $PREV HEAD` exits 0. Otherwise the release branch never
+  had `$PREV` merged back and this release would ship without its fixes; stop.
 - No tracked changes: `git -C $P status --porcelain --untracked-files=no` is empty.
 - Version agreement everywhere, no prerelease suffix, changelog heading in place:
   `$P/scripts/release/bump-version.sh --check $V` exits 0.
@@ -85,7 +88,8 @@ retry or force; tell the user.
 
 ```bash
 gh run list -R alanef/clean-and-simple-contact-form-by-meg-nicholas --workflow release.yml --limit 5 --json databaseId,headBranch,status
-gh run watch <id> -R alanef/clean-and-simple-contact-form-by-meg-nicholas --exit-status     # the run whose headBranch is $TAG
+until [ "$(gh run view <id> -R alanef/clean-and-simple-contact-form-by-meg-nicholas --json status -q .status)" = completed ]; do sleep 30; done
+gh run view <id> -R alanef/clean-and-simple-contact-form-by-meg-nicholas --json conclusion,jobs -q '.conclusion, (.jobs[] | "\(.name): \(.conclusion)")'   # the run whose headBranch is $TAG; must be success
 ```
 
 Run the watch in the background and wait for completion. Every job must succeed. On
