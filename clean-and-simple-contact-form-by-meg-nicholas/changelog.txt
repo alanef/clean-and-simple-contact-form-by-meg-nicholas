@@ -1,3 +1,6 @@
+= Unreleased =
+* Fixed: an unusual form submission (a list sent where a single value was expected, such as an email address) caused a PHP fatal error instead of the normal validation message
+
 = 4.13.0 =
 * Added: FAQ entry on where to report security bugs, through the Patchstack Vulnerability Disclosure Program.
 * Fixed: the opt-in notice could not be dismissed and kept coming back on every page load

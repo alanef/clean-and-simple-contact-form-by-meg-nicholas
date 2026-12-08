@@ -35,6 +35,9 @@ class cscf_Contact {
 				// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- No action, nonce is not required for $_POST['cscf_nonce'] check later, array sanitized
 				$cscf = (array) $_POST['cscf'];
 				foreach ( $cscf as $key => $value ) {
+					// Every field is a string. An array (cscf[email][]=x) would reach strlen()
+					// inside sanitize_email() and fatal, so anything non-scalar is treated as empty.
+					$value = self::scalar_or_empty( $value );
 					switch ( $key ) {
 						case 'name':
 							$this->Name = sanitize_text_field( $value );
@@ -86,6 +89,7 @@ class cscf_Contact {
 		
 		// Filter to allow modification of form data before processing
 		$data = apply_filters( 'cscf_form_data', $data, $post_id, $is_rest_api );
+		$data = is_array( $data ) ? array_map( array( __CLASS__, 'scalar_or_empty' ), $data ) : array();
 		
 		if ( isset( $data['name'] ) ) {
 			$this->Name = sanitize_text_field( $data['name'] );
@@ -113,6 +117,17 @@ class cscf_Contact {
 		}
 	}
 
+	/**
+	 * A form field value as a string: scalars unchanged, anything else (an array or object
+	 * sent in place of a string) as an empty string, so it fails validation cleanly.
+	 *
+	 * @param mixed $value Raw field value.
+	 * @return string|int|float|bool
+	 */
+	public static function scalar_or_empty( $value ) {
+		return is_scalar( $value ) ? $value : '';
+	}
+
 	public function IsValid() {
 		$this->Errors = array();
         $request_method = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD']??'' ) );
@@ -123,7 +138,8 @@ class cscf_Contact {
 		//check nonce (skip for REST API as it uses WordPress authentication)
 		if ( ! $this->IsRestApi ) {
 			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- No action, not stored just a nonce check
-			if ( ! wp_verify_nonce( $_POST['cscf_nonce'] ?? '', 'cscf_contact' ) ) {
+			$nonce = $_POST['cscf_nonce'] ?? '';
+			if ( ! is_string( $nonce ) || ! wp_verify_nonce( $nonce, 'cscf_contact' ) ) {
 				return false;
 			}
 		}
